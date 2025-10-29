@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" name="Flow, Turbulence and Combustion" default-locale="en-US">
+  <info>
+    <title>Flow, Turbulence and Combustion</title>
+    <id>http://www.zotero.org/styles/flow-turbulence-combustion</id>
+    <link href="http://www.zotero.org/styles/flow-turbulence-combustion" rel="self"/>
+    <author>
+      <name>Custom Style for Springer (Flow, Turbulence and Combustion)</name>
+    </author>
+    <category citation-format="author-date"/>
+    <summary>Springer Author–Year style with year at end, colon after authors, plain journal, plain volume, and et al. after 3 authors.</summary>
+    <updated>2025-10-24T00:00:00+00:00</updated>
+  </info>
+
+  <macro name="author">
+    <names variable="author">
+      <name and="text" et-al-min="4" et-al-use-first="3" delimiter=", " initialize-with=". " name-as-sort-order="first"/>
+      <label form="short" prefix=" " text-case="capitalize-first"/>
+    </names>
+  </macro>
+
+  <macro name="issued-year">
+    <date variable="issued">
+      <date-part name="year" prefix="(" suffix=")"/>
+    </date>
+  </macro>
+
+  <macro name="title">
+    <text variable="title" text-case="title"/>
+  </macro>
+
+  <macro name="container">
+    <group delimiter=" ">
+      <text variable="container-title"/>
+      <text variable="volume"/>
+      <text variable="page" prefix=", "/>
+    </group>
+  </macro>
+
+  <macro name="doi">
+    <text variable="DOI" prefix=". https://doi.org/"/>
+  </macro>
+
+  <citation et-al-min="4" et-al-use-first="3" disambiguate-add-year-suffix="true" collapse="year-suffix" delimiter="; ">
+    <layout prefix="(" suffix=")">
+      <group delimiter="; ">
+        <text macro="author"/>
+        <text variable="issued" form="year"/>
+      </group>
+    </layout>
+  </citation>
+
+  <bibliography et-al-min="4" et-al-use-first="3" entry-spacing="0" line-spacing="1" sort-separator=", ">
+    <sort>
+      <key variable="author"/>
+      <key variable="issued"/>
+    </sort>
+    <layout>
+      <group delimiter=" ">
+        <text macro="author" suffix=":"/>
+        <text macro="title" suffix=". "/>
+        <choose>
+          <if type="article-journal">
+            <group delimiter=" ">
+              <text variable="container-title"/>
+              <text variable="volume" prefix=" "/>
+              <text variable="page" prefix=", "/>
+            </group>
+          </if>
+          <else-if type="chapter paper-conference">
+            <group delimiter=", ">
+              <text variable="container-title" prefix="In: "/>
+              <text variable="editor" prefix="" suffix=" (eds.)"/>
+              <text variable="page" prefix="pp. "/>
+              <text variable="publisher"/>
+              <text variable="publisher-place"/>
+            </group>
+          </else-if>
+          <else-if type="book">
+            <group delimiter=", ">
+              <text variable="publisher"/>
+              <text variable="publisher-place"/>
+            </group>
+          </else-if>
+          <else-if type="webpage">
+            <text variable="container-title"/>
+            <text variable="URL" prefix=". " suffix="."/>
+            <text macro="issued-year"/>
+          </else-if>
+        </choose>
+        <text macro="issued-year" prefix=" "/>
+        <text macro="doi"/>
+      </group>
+    </layout>
+  </bibliography>
+</style>
