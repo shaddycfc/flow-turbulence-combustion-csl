@@ -1,96 +1,209 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" name="Flow, Turbulence and Combustion" default-locale="en-US">
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="never" default-locale="en-US">
   <info>
-    <title>Flow, Turbulence and Combustion</title>
-    <id>http://www.zotero.org/styles/flow-turbulence-combustion</id>
-    <link href="http://www.zotero.org/styles/flow-turbulence-combustion" rel="self"/>
+    <title>Flow, Turbulence and Combustion - Custom (Shadab Ejaz)</title>
+    <id>http://www.zotero.org/styles/flow-turbulence-combustion-shadab-ejaz</id>
+    <link href="http://www.zotero.org/styles/flow-turbulence-combustion-shadab-ejaz" rel="self"/>
     <author>
-      <name>Custom Style for Springer (Flow, Turbulence and Combustion)</name>
+      <name>Shadab Ejaz</name>
     </author>
     <category citation-format="author-date"/>
-    <summary>Springer Author–Year style with year at end, colon after authors, plain journal, plain volume, and et al. after 3 authors.</summary>
-    <updated>2025-10-24T00:00:00+00:00</updated>
+    <summary>Custom Springer author-year style with year at end, colon after authors, plain journal name, plain volume, et al. rules as requested.</summary>
+    <updated>2025-10-29T00:00:00+00:00</updated>
   </info>
 
-  <macro name="author">
+  <!-- Localized terms -->
+  <locale>
+    <terms>
+      <term name="and others">et al</term>
+      <term name="et-al">et al.</term>
+      <term name="edition" form="short">edn.</term>
+      <term name="in" form="short">In</term>
+    </terms>
+  </locale>
+
+  <!-- Short author form for in-text -->
+  <macro name="author-short">
     <names variable="author">
-      <name and="text" et-al-min="4" et-al-use-first="3" delimiter=", " initialize-with=". " name-as-sort-order="first"/>
-      <label form="short" prefix=" " text-case="capitalize-first"/>
+      <name form="short" and="text" initialize-with="" delimiter=", "/>
+      <et-al/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+      </substitute>
     </names>
   </macro>
 
-  <macro name="issued-year">
+  <!-- Full author list macro used in bibliography -->
+  <macro name="author-full">
+    <names variable="author">
+      <!-- show up to 3 authors in bibliography, use et-al when 4+ -->
+      <name sort-separator=" " initialize-with="" name-as-sort-order="all" delimiter=", " delimiter-precedes-last="always"/>
+      <et-al term="et-al" et-al-min="4" et-al-use-first="3"/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+      </substitute>
+    </names>
+  </macro>
+
+  <!-- Year macros -->
+  <macro name="year">
     <date variable="issued">
-      <date-part name="year" prefix="(" suffix=")"/>
+      <date-part name="year"/>
     </date>
   </macro>
 
-  <macro name="title">
-    <text variable="title" text-case="title"/>
+  <macro name="year-parenth">
+    <date prefix="(" suffix=")" variable="issued">
+      <date-part name="year"/>
+    </date>
   </macro>
 
-  <macro name="container">
+  <!-- Title -->
+  <macro name="title">
+    <choose>
+      <if type="book">
+        <group delimiter=". ">
+          <group delimiter=", ">
+            <text variable="title"/>
+            <text variable="edition"/>
+          </group>
+        </group>
+      </if>
+      <else>
+        <text variable="title"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- Container (journal, volume, pages) plain -->
+  <macro name="journal-details">
     <group delimiter=" ">
-      <text variable="container-title"/>
-      <text variable="volume"/>
-      <text variable="page" prefix=", "/>
+      <text variable="container-title" form="short"/>
+      <text variable="volume" prefix=" " />
+      <group delimiter=", " prefix=", ">
+        <text variable="page" />
+      </group>
     </group>
   </macro>
 
-  <macro name="doi">
-    <text variable="DOI" prefix=". https://doi.org/"/>
+  <!-- DOI full link (prefix with https://doi.org/) -->
+  <macro name="doi-full">
+    <choose>
+      <if variable="DOI">
+        <text prefix=". " variable="DOI" suffix=""/>
+      </if>
+      <else>
+        <text value=""/>
+      </else>
+    </choose>
   </macro>
 
-  <citation et-al-min="4" et-al-use-first="3" disambiguate-add-year-suffix="true" collapse="year-suffix" delimiter="; ">
-    <layout prefix="(" suffix=")">
+  <!-- In-text citation: (Author Year) with et al. for 3+ authors -->
+  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true" collapse="year-suffix" cite-group-delimiter="; ">
+    <sort>
+      <key variable="issued"/>
+      <key macro="author-short"/>
+    </sort>
+    <layout prefix="(" suffix=")" delimiter="; ">
       <group delimiter="; ">
-        <text macro="author"/>
-        <text variable="issued" form="year"/>
+        <group delimiter=" ">
+          <text macro="author-short"/>
+          <text macro="year"/>
+        </group>
+        <group delimiter=", ">
+          <label variable="locator" form="short"/>
+          <text variable="locator"/>
+        </group>
       </group>
     </layout>
   </citation>
 
-  <bibliography et-al-min="4" et-al-use-first="3" entry-spacing="0" line-spacing="1" sort-separator=", ">
+  <!-- Bibliography: authors: Title. Journal Volume, pages (Year). https://doi.org/... -->
+  <bibliography et-al-min="4" et-al-use-first="3" entry-spacing="0" line-spacing="1" hanging-indent="true">
     <sort>
-      <key variable="author"/>
+      <key macro="author-full"/>
       <key variable="issued"/>
+      <key variable="title"/>
     </sort>
+
     <layout>
-      <group delimiter=" ">
-        <text macro="author" suffix=":"/>
-        <text macro="title" suffix=". "/>
-        <choose>
-          <if type="article-journal">
-            <group delimiter=" ">
-              <text variable="container-title"/>
-              <text variable="volume" prefix=" "/>
-              <text variable="page" prefix=", "/>
-            </group>
-          </if>
-          <else-if type="chapter paper-conference">
-            <group delimiter=", ">
-              <text variable="container-title" prefix="In: "/>
-              <text variable="editor" prefix="" suffix=" (eds.)"/>
+      <!-- Author list -->
+      <text macro="author-full" suffix=":"/>
+
+      <!-- Title -->
+      <text macro="title" suffix=". "/>
+
+      <!-- Journal / Container or other types -->
+      <choose>
+        <!-- Journal article -->
+        <if type="article-journal">
+          <group delimiter=" ">
+            <text macro="journal-details" />
+            <!-- Year at end -->
+            <text macro="year-parenth" prefix=" " />
+            <!-- DOI full link: ensure https://doi.org/ prefix -->
+            <choose>
+              <if variable="DOI">
+                <text prefix=". https://doi.org/" variable="DOI"/>
+              </if>
+            </choose>
+          </group>
+        </if>
+
+        <!-- Book chapter / conference paper -->
+        <else-if type="chapter paper-conference">
+          <group delimiter=" ">
+            <text prefix="In: " variable="container-title"/>
+            <names variable="editor">
+              <name sort-separator=" " initialize-with="" name-as-sort-order="all" delimiter=", " delimiter-precedes-last="always"/>
+              <label form="short" strip-periods="true" prefix=" (" suffix=")"/>
+            </names>
+            <group delimiter=", " prefix=", ">
               <text variable="page" prefix="pp. "/>
               <text variable="publisher"/>
               <text variable="publisher-place"/>
             </group>
-          </else-if>
-          <else-if type="book">
-            <group delimiter=", ">
-              <text variable="publisher"/>
-              <text variable="publisher-place"/>
-            </group>
-          </else-if>
-          <else-if type="webpage">
+            <text macro="year-parenth" prefix=" " />
+          </group>
+        </else-if>
+
+        <!-- Book -->
+        <else-if type="book">
+          <group delimiter=", ">
+            <text variable="publisher"/>
+            <text variable="publisher-place"/>
+            <text macro="year-parenth" prefix=" " />
+          </group>
+        </else-if>
+
+        <!-- Webpage -->
+        <else-if type="webpage post weblog post-weblog">
+          <group delimiter=" ">
             <text variable="container-title"/>
-            <text variable="URL" prefix=". " suffix="."/>
-            <text macro="issued-year"/>
-          </else-if>
-        </choose>
-        <text macro="issued-year" prefix=" "/>
-        <text macro="doi"/>
-      </group>
+            <text prefix=". " variable="URL"/>
+            <text macro="year-parenth" prefix=" " />
+          </group>
+        </else-if>
+
+        <!-- Default fallback -->
+        <else>
+          <group delimiter=" ">
+            <text variable="container-title" />
+            <text variable="volume" prefix=" " />
+            <text variable="page" prefix=", " />
+            <text macro="year-parenth" prefix=" " />
+            <choose>
+              <if variable="DOI">
+                <text prefix=". https://doi.org/" variable="DOI"/>
+              </if>
+            </choose>
+          </group>
+        </else>
+
+      </choose>
+      <!-- finish entry with newline -->
     </layout>
   </bibliography>
 </style>
